@@ -11,12 +11,14 @@ import {
 } from 'react-icons/fa';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
+import { useAuth } from '@/hooks/useAuth';
 import Dropdown from './Dropdown';
 import ThemeSwitcher from '../header/ThemeSwitcher';
 
 export default function Header() {
   const location = useLocation();
-  const { isLoggedIn, storeLogout } = useAuthStore();
+  const { isLoggedIn } = useAuthStore();
+  const { userLogout } = useAuth();
   // 카테고리 필터는 /books 페이지에 있으므로 헤더는 진입점만 둔다
   const isNews = new URLSearchParams(location.search).has('news');
   const isBooksPage = location.pathname.startsWith('/books');
@@ -68,7 +70,7 @@ export default function Header() {
                 </li>
                 <li className='divider' role='separator' />
                 <li>
-                  <button type='button' onClick={storeLogout}>
+                  <button type='button' onClick={userLogout}>
                     <FaSignOutAlt />
                     로그아웃
                   </button>

@@ -83,8 +83,8 @@
 ### 회원 (`/signup`, `/login`, `/reset`)
 
 - 회원가입, 로그인, 로그아웃, 비밀번호 초기화
-- JWT 토큰을 localStorage에 저장하고 Axios 인터셉터로 요청 헤더에 자동 첨부
-- 401 응답 시 토큰 삭제 후 로그인 페이지로 이동
+- Access token은 localStorage에 저장해 Axios 인터셉터로 요청 헤더에 자동 첨부, refresh token은 httpOnly 쿠키로 관리
+- 401 응답 시 토큰을 재발급받아 요청을 재시도하고, 재발급도 실패하면 로그인 페이지로 이동
 
 ### 공통
 

@@ -15,7 +15,7 @@ const setToken = (token: string) => {
   localStorage.setItem('token', token);
 };
 
-export const removeToken = () => {
+const removeToken = () => {
   localStorage.removeItem('token');
 };
 
