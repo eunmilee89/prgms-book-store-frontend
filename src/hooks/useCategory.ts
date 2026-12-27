@@ -1,51 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'react-router-dom';
 import { fetchCategory } from '../api/category.api';
 import { Category } from '../models/category.model';
-import { useLocation } from 'react-router-dom';
+import { queryKeys } from '@/api/queryKeys';
+import { QUERYSTRING } from '../constants/querystring';
 
 export const useCategory = () => {
   const location = useLocation();
-  const [category, setCategory] = useState<Category[]>([]);
+  const { data } = useQuery({
+    queryKey: queryKeys.categories,
+    queryFn: fetchCategory,
+    staleTime: 5 * 60 * 1000, // 카테고리는 거의 바뀌지 않는다
+  });
 
-  const setActive = () => {
-    const params = new URLSearchParams(location.search);
-    if (params.get('category_id')) {
-      setCategory((prev) => {
-        return prev.map((item) => ({
-          ...item,
-          isActive: item.id === Number(params.get('category_id')),
-        }));
-      });
-    } else {
-      setCategory((prev) => {
-        return prev.map((item) => ({
-          ...item,
-          isActive: false,
-        }));
-      });
-    }
-  };
+  const category = useMemo<Category[]>(() => {
+    if (!data) return [];
 
-  useEffect(() => {
-    fetchCategory().then((category) => {
-      if (!category) return;
-
-      const categoryWithAll = [
-        {
-          id: null,
-          name: '전체',
-        },
-        ...category,
-      ];
-
-      setCategory(categoryWithAll);
-      setActive();
-    });
-  }, []);
-
-  useEffect(() => {
-    setActive();
-  }, [location.search]);
+    const activeId = new URLSearchParams(location.search).get(
+      QUERYSTRING.CATEGORY_ID
+    );
+    return [{ id: null, name: '전체' }, ...data].map((item) => ({
+      ...item,
+      isActive: !!activeId && item.id === Number(activeId),
+    }));
+  }, [data, location.search]);
 
   return { category };
 };

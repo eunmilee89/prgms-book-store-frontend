@@ -1,0 +1,17 @@
+export const queryKeys = {
+  bookList: (params: object) => ['books', 'list', params] as const,
+  bookInfinite: (params: object) => ['books', 'infinite', params] as const,
+  bestBooks: ['books', 'best'] as const,
+  bookDetails: ['books', 'detail'] as const,
+  bookDetail: (bookId: string) => ['books', 'detail', bookId] as const,
+  bookLike: (bookId: string) => ['books', 'like', bookId] as const,
+  reviews: ['reviews'] as const,
+  allReviews: ['reviews', 'all'] as const,
+  bookReviews: (bookId: string) => ['reviews', 'book', bookId] as const,
+  banners: ['banners'] as const,
+  categories: ['categories'] as const,
+  carts: ['carts'] as const,
+  orders: ['orders'] as const,
+  orderList: ['orders', 'list'] as const,
+  orderDetail: (orderId: number) => ['orders', 'detail', orderId] as const,
+};

@@ -16,7 +16,7 @@ import {
 import { Link } from 'react-router-dom';
 
 export default function OrderList() {
-  const { orders, isLoading, isOpen, loadingId, toggleOrderItem } =
+  const { orders, isLoading, isOpen, isDetailLoading, toggleOrderItem } =
     useOrders();
 
   return (
@@ -95,9 +95,9 @@ export default function OrderList() {
                   aria-expanded={open}
                   aria-controls={detailId}
                   onClick={() => toggleOrderItem(order.id)}
-                  disabled={loadingId === order.id}
+                  disabled={isDetailLoading(order.id)}
                 >
-                  {loadingId === order.id
+                  {isDetailLoading(order.id)
                     ? '불러오는 중…'
                     : open
                     ? '상세 닫기'

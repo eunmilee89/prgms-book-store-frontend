@@ -1,89 +1,44 @@
-import { useEffect, useState } from 'react';
-import {
-  BookDetail,
-  BookReviewItem,
-  BookReviewItemWrite,
-} from '../models/book.model';
-import { fetchBook, likeBook, unlikeBook } from '../api/books.api';
-import { useAuthStore } from '../store/authStore';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { BookReviewItemWrite } from '../models/book.model';
+import { fetchBook } from '../api/books.api';
 import { useAlert } from './useAlert';
-import { addCart } from '../api/carts.api';
 import { addBookReview, fetchBookReview } from '@/api/review.api';
-import { useToast } from './useToast';
+import { queryKeys } from '@/api/queryKeys';
+import { useLikeBook } from './useLikeBook';
 
 export const useBook = (bookId: string | undefined) => {
-  const [book, setBook] = useState<BookDetail | null>(null);
-  const { isLoggedIn } = useAuthStore();
+  const id = bookId ?? '';
+  const queryClient = useQueryClient();
   const { showAlert } = useAlert();
-  const { showToast } = useToast();
-  const [cartAdded, setCartAdded] = useState(false);
-  const [reviews, setReviews] = useState<BookReviewItem[]>([]);
 
-  const likeToggle = () => {
-    if (!isLoggedIn) {
-      showAlert('로그인이 필요합니다.');
-      return;
-    }
+  const { data: book } = useQuery({
+    queryKey: queryKeys.bookDetail(id),
+    queryFn: () => fetchBook(id),
+    enabled: !!bookId,
+  });
 
-    if (!book) return;
+  const { data: reviews = [] } = useQuery({
+    queryKey: queryKeys.bookReviews(id),
+    queryFn: () => fetchBookReview(id),
+    enabled: !!bookId,
+  });
 
-    if (book.liked) {
-      unlikeBook(book.id).then(() => {
-        setBook({
-          ...book,
-          liked: false,
-          likes: book.likes - 1,
-        });
-        showToast('좋아요가 취소되었습니다.');
-      });
-    } else {
-      likeBook(book.id).then(() => {
-        setBook({
-          ...book,
-          liked: true,
-          likes: book.likes + 1,
-        });
-        showToast('좋아요가 추가되었습니다.');
-      });
-    }
-  };
+  const { likeToggle } = useLikeBook(id);
 
-  const addToCart = (quantity: number) => {
-    if (!book) return;
-
-    addCart({
-      bookId: book.id,
-      quantity: quantity,
-    }).then(() => {
-      setCartAdded(true);
-      setTimeout(() => {
-        setCartAdded(false);
-      }, 3000);
-    });
-  };
-
-  useEffect(() => {
-    if (!bookId) return;
-
-    fetchBook(bookId).then((book) => {
-      setBook(book);
-    });
-
-    fetchBookReview(bookId).then((reviews) => {
-      setReviews(reviews);
-    });
-  }, [bookId]);
-
-  const addReview = (data: BookReviewItemWrite) => {
-    if (!book) return;
-
-    addBookReview(book.id.toString(), data).then((res) => {
-      fetchBookReview(book.id.toString()).then((reviews) => {
-        setReviews(reviews);
-      });
+  const { mutate: addReview } = useMutation({
+    mutationFn: (data: BookReviewItemWrite) => addBookReview(id, data),
+    onSuccess: (res) => {
+      // 메인 화면의 전체 리뷰 목록도 함께 갱신한다
+      queryClient.invalidateQueries({ queryKey: queryKeys.reviews });
       showAlert(res?.message);
-    });
-  };
+    },
+    onError: () => showAlert('리뷰 등록에 실패하였습니다.'),
+  });
 
-  return { book, likeToggle, addToCart, cartAdded, reviews, addReview };
+  return {
+    book,
+    likeToggle,
+    reviews,
+    addReview: (data: BookReviewItemWrite) => addReview(data),
+  };
 };

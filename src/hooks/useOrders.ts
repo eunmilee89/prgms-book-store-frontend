@@ -1,48 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { OrderListItem } from '../models/order.model';
 import { fetchOrders, fetchOrder } from '../api/order.api';
+import { queryKeys } from '@/api/queryKeys';
 
 export const useOrders = () => {
-  const [orders, setOrders] = useState<OrderListItem[]>([]);
-  const [openIds, setOpenIds] = useState<number[]>([]);
-  const [loadingId, setLoadingId] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  // 한 번이라도 연 주문의 열림 여부. 닫아도 상세는 남겨 닫힘 애니메이션을 유지한다
+  const [opened, setOpened] = useState<Record<number, boolean>>({});
 
-  useEffect(() => {
-    fetchOrders()
-      .then((orders) => {
-        setOrders(orders);
-      })
-      .finally(() => setIsLoading(false));
-  }, []);
+  const { data: orderList = [], isLoading } = useQuery({
+    queryKey: queryKeys.orderList,
+    queryFn: fetchOrders,
+  });
 
-  const isOpen = (orderId: number) => openIds.includes(orderId);
+  const requestedIds = Object.keys(opened).map(Number);
+  const details = useQueries({
+    queries: requestedIds.map((orderId) => ({
+      queryKey: queryKeys.orderDetail(orderId),
+      queryFn: () => fetchOrder(orderId),
+      staleTime: Infinity, // 완료된 주문의 상세는 바뀌지 않는다
+    })),
+  });
+
+  const findDetail = (orderId: number) =>
+    details[requestedIds.indexOf(orderId)];
+
+  const orders: OrderListItem[] = orderList.map((item) => ({
+    ...item,
+    detail: findDetail(item.id)?.data,
+  }));
+
+  const isOpen = (orderId: number) =>
+    !!opened[orderId] && !!findDetail(orderId)?.data;
+
+  const isDetailLoading = (orderId: number) =>
+    !!findDetail(orderId)?.isFetching && !findDetail(orderId)?.data;
 
   // 주문 상세 열기/닫기 (여러 개를 동시에 열 수 있음)
   const toggleOrderItem = (orderId: number) => {
-    if (isOpen(orderId)) {
-      setOpenIds((prev) => prev.filter((id) => id !== orderId));
+    const detail = findDetail(orderId);
+    if (detail?.isLoadingError) {
+      detail.refetch();
       return;
     }
-
-    const target = orders.find((item) => item.id === orderId);
-    if (target?.detail) {
-      setOpenIds((prev) => [...prev, orderId]);
-      return;
-    }
-
-    setLoadingId(orderId);
-    fetchOrder(orderId)
-      .then((orderDetail) => {
-        setOrders((prev) =>
-          prev.map((item) =>
-            item.id === orderId ? { ...item, detail: orderDetail } : item
-          )
-        );
-        setOpenIds((prev) => [...prev, orderId]);
-      })
-      .finally(() => setLoadingId(null));
+    setOpened((prev) => ({ ...prev, [orderId]: !prev[orderId] }));
   };
 
-  return { orders, isLoading, isOpen, loadingId, toggleOrderItem };
+  return { orders, isLoading, isOpen, isDetailLoading, toggleOrderItem };
 };

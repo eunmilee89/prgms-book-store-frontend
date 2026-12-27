@@ -1,6 +1,6 @@
 import { Banner } from '@/models/banner.model';
 import { requestHandler } from './http';
 
-export const fetchBanners = async () => {
+export const fetchBanners = async (): Promise<Banner[]> => {
   return await requestHandler<Banner[]>('get', '/banners');
 };

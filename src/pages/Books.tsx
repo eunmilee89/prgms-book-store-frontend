@@ -19,6 +19,7 @@ export default function Books() {
     isBooksLoading,
     fetchNextPage,
     hasNextPage,
+    isFetchNextPageError,
   } = useBooksInfinite();
 
   const moreRef = useIntersectionObserver(([entry]) => {
@@ -28,7 +29,8 @@ export default function Books() {
   });
 
   const loadMore = () => {
-    if (!hasNextPage) return;
+    // 실패한 뒤에는 자동으로 반복 요청하지 않고 더보기 버튼으로만 재시도한다
+    if (!hasNextPage || isBooksLoading || isFetchNextPageError) return;
     fetchNextPage();
   };
 
