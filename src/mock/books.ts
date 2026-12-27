@@ -1,5 +1,6 @@
 import { Book } from '@/models/book.model';
 import { HttpResponse, http } from 'msw';
+import { API_BASE_URL } from '../constants/api';
 import { fakerKO as faker } from '@faker-js/faker';
 
 const bestBooksData: Book[] = Array.from({ length: 10 }).map((_, index) => ({
@@ -19,7 +20,7 @@ const bestBooksData: Book[] = Array.from({ length: 10 }).map((_, index) => ({
   pubDate: faker.date.past().toISOString(),
 }));
 
-export const bestBooks = http.get('http://localhost:9999/books/best', () => {
+export const bestBooks = http.get(`${API_BASE_URL}/books/best`, () => {
   return HttpResponse.json(bestBooksData, {
     status: 200,
   });
