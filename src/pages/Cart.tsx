@@ -17,7 +17,12 @@ export default function Cart() {
   const { showAlert, showConfirm } = useAlert();
   const navigate = useNavigate();
   const { carts, isEmpty, deleteCartItem } = useCart();
-  const [checkedItems, setCheckedItems] = useState<number[]>([]);
+  const [checkedIds, setCheckedItems] = useState<number[]>([]);
+  // 재조회로 목록에서 사라진 상품은 선택에서도 제외한다
+  const checkedItems = useMemo(
+    () => checkedIds.filter((id) => carts.some((cart) => cart.id === id)),
+    [checkedIds, carts]
+  );
   const handleCheck = (id: number) => {
     if (checkedItems.includes(id)) {
       setCheckedItems(checkedItems.filter((item) => item !== id));

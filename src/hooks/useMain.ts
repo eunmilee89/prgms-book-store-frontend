@@ -1,34 +1,31 @@
+import { useQuery } from '@tanstack/react-query';
 import { fetchBanners } from '@/api/banner.api';
 import { fetchBestBooks, fetchBooks } from '@/api/books.api';
+import { queryKeys } from '@/api/queryKeys';
 import { fetchReviewAll } from '@/api/review.api';
-import { Banner } from '@/models/banner.model';
-import { Book, BookReviewItem } from '@/models/book.model';
-import { useEffect, useState } from 'react';
+
+const NEW_BOOKS_PARAMS = { news: true, currentPage: 1, limit: 4 };
 
 export const useMain = () => {
-  const [reviews, setReviews] = useState<BookReviewItem[]>([]);
-  const [newBooks, setNewBooks] = useState<Book[]>([]);
-  const [bestBooks, setBestBooks] = useState<Book[]>([]);
-  const [banners, setBanners] = useState<Banner[]>([]);
+  const { data: reviews = [] } = useQuery({
+    queryKey: queryKeys.allReviews,
+    queryFn: fetchReviewAll,
+  });
 
-  useEffect(() => {
-    fetchReviewAll().then((reviews) => {
-      setReviews(reviews);
-    });
+  const { data: newBooksData } = useQuery({
+    queryKey: queryKeys.bookList(NEW_BOOKS_PARAMS),
+    queryFn: () => fetchBooks(NEW_BOOKS_PARAMS),
+  });
 
-    fetchBooks({
-      category_id: undefined,
-      news: true,
-      currentPage: 1,
-      limit: 4,
-    }).then(({ books }) => {
-      setNewBooks(books);
-    });
+  const { data: bestBooks = [] } = useQuery({
+    queryKey: queryKeys.bestBooks,
+    queryFn: fetchBestBooks,
+  });
 
-    fetchBestBooks().then((books) => setBestBooks(books));
+  const { data: banners = [] } = useQuery({
+    queryKey: queryKeys.banners,
+    queryFn: fetchBanners,
+  });
 
-    fetchBanners().then((banners) => setBanners(banners));
-  }, []);
-
-  return { reviews, newBooks, bestBooks, banners };
+  return { reviews, newBooks: newBooksData?.books ?? [], bestBooks, banners };
 };

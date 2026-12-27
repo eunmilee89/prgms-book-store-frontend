@@ -3,23 +3,24 @@ import { fetchBooks } from '../api/books.api';
 import { QUERYSTRING } from '../constants/querystring';
 import { LIMIT } from '../constants/pagination';
 import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/api/queryKeys';
 
 export const useBooks = () => {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
+  const fetchParams = {
+    category_id: params.get(QUERYSTRING.CATEGORY_ID)
+      ? Number(params.get(QUERYSTRING.CATEGORY_ID))
+      : undefined,
+    news: params.get(QUERYSTRING.NEWS) ? true : undefined,
+    currentPage: params.get(QUERYSTRING.PAGE)
+      ? Number(params.get(QUERYSTRING.PAGE))
+      : 1,
+    limit: LIMIT,
+  };
   const { data: booksData, isLoading: isBooksLoading } = useQuery({
-    queryKey: ['books', location.search],
-    queryFn: () =>
-      fetchBooks({
-        category_id: params.get(QUERYSTRING.CATEGORY_ID)
-          ? Number(params.get(QUERYSTRING.CATEGORY_ID))
-          : undefined,
-        news: params.get(QUERYSTRING.NEWS) ? true : undefined,
-        currentPage: params.get(QUERYSTRING.PAGE)
-          ? Number(params.get(QUERYSTRING.PAGE))
-          : 1,
-        limit: LIMIT,
-      }),
+    queryKey: queryKeys.bookList(fetchParams),
+    queryFn: () => fetchBooks(fetchParams),
   });
 
   return {

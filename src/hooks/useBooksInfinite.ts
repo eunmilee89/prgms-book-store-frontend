@@ -3,34 +3,34 @@ import { fetchBooks } from '../api/books.api';
 import { QUERYSTRING } from '../constants/querystring';
 import { LIMIT } from '../constants/pagination';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/api/queryKeys';
 
 export const useBooksInfinite = () => {
   const location = useLocation();
-
-  const getBooks = ({ pageParam }: { pageParam: number }) => {
-    const params = new URLSearchParams(location.search);
-    const category_id = params.get(QUERYSTRING.CATEGORY_ID)
+  const params = new URLSearchParams(location.search);
+  // 보기 방식(view)처럼 조회와 무관한 쿼리스트링은 키에 넣지 않는다
+  const filters = {
+    category_id: params.get(QUERYSTRING.CATEGORY_ID)
       ? Number(params.get(QUERYSTRING.CATEGORY_ID))
-      : undefined;
-    const news = params.get(QUERYSTRING.NEWS) ? true : undefined;
-    const limit = LIMIT;
-    const currentPage = pageParam;
-
-    return fetchBooks({
-      category_id,
-      news,
-      limit,
-      currentPage,
-    });
+      : undefined,
+    news: params.get(QUERYSTRING.NEWS) ? true : undefined,
+    limit: LIMIT,
   };
 
-  const { data, fetchNextPage, hasNextPage, isFetching } = useInfiniteQuery({
-    queryKey: ['books', location.search],
-    queryFn: ({ pageParam = 1 }) => getBooks({ pageParam }),
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isFetchNextPageError,
+  } = useInfiniteQuery({
+    queryKey: queryKeys.bookInfinite(filters),
+    queryFn: ({ pageParam }) =>
+      fetchBooks({ ...filters, currentPage: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       const isLastPage =
-        Math.ceil(lastPage.pagination.totalCount / LIMIT) ===
+        Math.ceil(lastPage.pagination.totalCount / LIMIT) <=
         lastPage.pagination.currentPage;
 
       return isLastPage ? undefined : lastPage.pagination.currentPage + 1;
@@ -48,5 +48,6 @@ export const useBooksInfinite = () => {
     isBooksLoading: isFetching,
     fetchNextPage,
     hasNextPage,
+    isFetchNextPageError,
   };
 };

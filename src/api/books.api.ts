@@ -15,20 +15,10 @@ interface FetchBooksResponse {
 }
 
 export const fetchBooks = async (params: FetchBooksParams) => {
-  try {
-    const response = await httpClient.get<FetchBooksResponse>('/books', {
-      params: params,
-    });
-    return response.data;
-  } catch (error) {
-    return {
-      books: [],
-      pagination: {
-        totalCount: 0,
-        currentPage: 1,
-      },
-    };
-  }
+  const response = await httpClient.get<FetchBooksResponse>('/books', {
+    params: params,
+  });
+  return response.data;
 };
 
 export const fetchBook = async (bookId: string) => {

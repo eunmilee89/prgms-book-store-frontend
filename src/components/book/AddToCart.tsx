@@ -4,7 +4,7 @@ import Button from '../common/Button';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Theme } from '../../style/theme';
-import { useBook } from '../../hooks/useBook';
+import { useAddToCart } from '../../hooks/useAddToCart';
 import { FaMinus, FaPlus, FaShoppingBag } from 'react-icons/fa';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 
 export default function AddToCart({ book }: Props) {
   const [quantity, setQuantity] = useState<number>(1);
-  const { addToCart, cartAdded } = useBook(book.id.toString());
+  const { addToCart, cartAdded } = useAddToCart(book.id);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(e.target.value);
     setQuantity(Number.isNaN(value) || value < 1 ? 1 : value);
