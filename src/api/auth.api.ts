@@ -17,10 +17,15 @@ export const resetPassword = async (data: SignUpProps) => {
 };
 
 interface LoginResponse {
-  token: string;
+  accessToken: string;
 }
 
 export const login = async (data: SignUpProps) => {
   const response = await httpClient.post<LoginResponse>('/users/login', data);
+  return response.data;
+};
+
+export const logout = async () => {
+  const response = await httpClient.post('/users/logout');
   return response.data;
 };
