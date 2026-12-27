@@ -1,4 +1,5 @@
 import { HttpResponse, http } from 'msw';
+import { API_BASE_URL } from '../constants/api';
 import { Banner } from '@/models/banner.model';
 
 const bannerData: Banner[] = [
@@ -28,7 +29,7 @@ const bannerData: Banner[] = [
   },
 ];
 
-export const banners = http.get('http://localhost:9999/banners', () => {
+export const banners = http.get(`${API_BASE_URL}/banners`, () => {
   return HttpResponse.json(bannerData, {
     status: 200,
   });

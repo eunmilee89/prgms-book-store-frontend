@@ -1,7 +1,7 @@
 import axios, { AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
+import { API_BASE_URL } from '../constants/api';
 import { getToken, useAuthStore } from '../store/authStore';
 
-const BASE_URL = 'http://localhost:9999';
 const DEFAULT_TIMEOUT = 30000;
 
 interface RetryConfig extends InternalAxiosRequestConfig {
@@ -18,7 +18,7 @@ const requestRefresh = async (expiredToken: string) => {
   try {
     // refresh token은 httpOnly 쿠키라 브라우저가 자동으로 전송한다
     const response = await axios.post<{ accessToken: string }>(
-      `${BASE_URL}/users/refresh`,
+      `${API_BASE_URL}/users/refresh`,
       null,
       { withCredentials: true, timeout: DEFAULT_TIMEOUT }
     );
@@ -48,7 +48,7 @@ const refreshAccessToken = (expiredToken: string) => {
 
 export const createClient = (config?: AxiosRequestConfig) => {
   const axiosInstance = axios.create({
-    baseURL: BASE_URL,
+    baseURL: API_BASE_URL,
     timeout: DEFAULT_TIMEOUT,
     headers: {
       'Content-Type': 'application/json',

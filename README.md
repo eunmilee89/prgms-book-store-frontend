@@ -147,6 +147,9 @@ public/images/
 # 의존성 설치
 npm install
 
+# 환경변수 파일 생성
+cp .env.example .env
+
 # 개발 서버 실행 (http://localhost:3000)
 npm start
 
@@ -160,7 +163,7 @@ npm test
 npm run build
 ```
 
-- API 서버 주소는 `http://localhost:9999`입니다. ([백엔드 저장소](https://github.com/eunmilee89/prgms-book-store-backend)를 함께 실행해 주세요.)
+- API 서버 주소는 `.env`의 `REACT_APP_API_BASE_URL`로 설정합니다. (기본값: `http://localhost:9999`) ([백엔드 저장소](https://github.com/eunmilee89/prgms-book-store-backend)를 함께 실행해 주세요.)
 - 개발 모드에서는 MSW가 자동으로 실행되어 리뷰·배너 API를 목 데이터로 응답합니다.
 
 ## 🔗 관련 저장소
